@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    {% for post in posts %}
+      <article class="mb-4">
+        <h3><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h3>
+        <p class="text-muted">{{ post.created_at|date:"M d, Y" }} • {{ post.author }}</p>
+        {% if post.thumbnail %}
+          <img src="{{ post.thumbnail.url }}" class="img-fluid mb-2">
+        {% endif %}
+        <div>{{ post.content|truncatechars:300|safe }}</div>
+        <a href="{{ post.get_absolute_url }}" class="btn btn-sm btn-primary mt-2">Read more</a>
+      </article>
+    {% empty %}
+      <p>No posts found.</p>
+    {% endfor %}
+
+    <nav aria-label="Page navigation">
+      <ul class="pagination">
+        {% if posts.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page={{ posts.previous_page_number }}">Previous</a></li>
+        {% endif %}
+        {% for num in posts.paginator.page_range %}
+          <li class="page-item {% if posts.number == num %}active{% endif %}">
+            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+          </li>
+        {% endfor %}
+        {% if posts.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ posts.next_page_number }}">Next</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+
+  <div class="col-md-4">
+    <div class="mb-3">
+      <form method="get" action="{% url 'blog:post_list' %}">
+        <div class="input-group">
+          <input name="q" class="form-control" placeholder="Search..." value="{{ request.GET.q }}">
+          <button class="btn btn-outline-secondary">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <h5>Categories</h5>
+      <ul class="list-unstyled">
+        {% for cat in Category.objects.all %}
+          <li><a href="{% url 'blog:post_list_by_category' cat.slug %}">{{ cat.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
